@@ -1,12 +1,10 @@
-name: android-skin-build
+name: release
 
 on:
-  push:
-    branches: [ experimental ]
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   android:
@@ -49,3 +47,10 @@ jobs:
         with:
           name: android-vanilla
           path: src/android/app/build/outputs/apk/vanilla/release/*.apk
+      - name: Release
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          APK=$(ls src/android/app/build/outputs/apk/vanilla/release/*.apk | head -1)
+          TAG=bzl-$(date +%Y%m%d-%H%M)-${GITHUB_SHA::7}
+          cp "$APK" azahar-rf-bzl-${GITHUB_SHA::7}.apk
+          gh release create $TAG azahar-rf-bzl-${GITHUB_SHA::7}.apk --title "${GITHUB_SHA::7}" --notes "Build otomatis dari ${GITHUB_SHA}"

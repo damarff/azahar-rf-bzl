@@ -1,0 +1,29 @@
+name: sync-upstream
+on:
+  schedule: [{cron: '0 18 * * *'}]
+  workflow_dispatch:
+permissions:
+  contents: write
+  issues: write
+  actions: write
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with: {ref: experimental, fetch-depth: 0, token: '${{ secrets.GITHUB_TOKEN }}'}
+      - name: Merge upstream
+        env: {GH_TOKEN: '${{ github.token }}'}
+        run: |
+          git config user.name "bzl-sync"; git config user.email "bzl-sync@users.noreply.github.com"
+          git remote add upstream https://github.com/rfandango/azahar-rf.git
+          git fetch upstream experimental
+          if git merge-base --is-ancestor upstream/experimental HEAD; then echo "up to date"; exit 0; fi
+          if git merge --no-edit upstream/experimental; then
+            git push origin experimental
+            gh workflow run release.yml --ref experimental
+          else
+            git merge --abort
+            gh issue create --title "Sync upstream konflik $(date +%F)" --body "Merge otomatis dari rfandango/azahar-rf gagal. Selesaikan manual."
+            exit 1
+          fi

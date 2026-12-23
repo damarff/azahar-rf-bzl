@@ -21,9 +21,9 @@ jobs:
           if git merge-base --is-ancestor upstream/experimental HEAD; then echo "up to date"; exit 0; fi
           if git merge --no-edit upstream/experimental; then
             git push origin experimental
-            gh workflow run release.yml --ref experimental
+            gh workflow run release.yml -R "$GITHUB_REPOSITORY" --ref experimental
           else
             git merge --abort
-            gh issue create --title "Sync upstream konflik $(date +%F)" --body "Merge otomatis dari rfandango/azahar-rf gagal. Selesaikan manual."
+            gh issue create -R "$GITHUB_REPOSITORY" --title "Sync upstream konflik $(date +%F)" --body "Merge otomatis dari rfandango/azahar-rf gagal. Selesaikan manual."
             exit 1
           fi
